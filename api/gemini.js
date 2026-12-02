@@ -1,3 +1,27 @@
+function normalizeSchema(node) {
+  if (!node || typeof node !== 'object') return node;
+  if (Array.isArray(node)) return node.map(normalizeSchema);
+
+  const out = {};
+  for (const [key, value] of Object.entries(node)) {
+    if (key === 'type' && typeof value === 'string') {
+      out[key] = value.toLowerCase();
+    } else if (key === 'properties' && value && typeof value === 'object') {
+      out.properties = {};
+      for (const [propKey, propVal] of Object.entries(value)) {
+        out.properties[propKey] = normalizeSchema(propVal);
+      }
+    } else if (key === 'items') {
+      out.items = normalizeSchema(value);
+    } else if (key === 'nullable') {
+      continue;
+    } else {
+      out[key] = normalizeSchema(value);
+    }
+  }
+  return out;
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
@@ -10,12 +34,17 @@ export default async function handler(req, res) {
 
   try {
     const messages = [];
+    const rawSchema = req.body.generationConfig?.responseSchema;
+    const wantsJson = req.body.generationConfig?.responseMimeType === 'application/json';
+    const normalizedSchema = rawSchema ? normalizeSchema(rawSchema) : null;
 
-    if (req.body.systemInstruction?.parts?.[0]?.text) {
-      messages.push({
-        role: 'system',
-        content: req.body.systemInstruction.parts[0].text
-      });
+    let systemText = req.body.systemInstruction?.parts?.[0]?.text || '';
+    if (normalizedSchema) {
+      systemText += `\n\nIMPORTANT: Return ONLY valid JSON that strictly matches this exact JSON schema and property names:\n${JSON.stringify(normalizedSchema)}`;
+    }
+
+    if (systemText) {
+      messages.push({ role: 'system', content: systemText });
     }
 
     for (const item of req.body.contents || []) {
@@ -26,14 +55,21 @@ export default async function handler(req, res) {
       });
     }
 
-    const wantsJson = req.body.generationConfig?.responseMimeType === 'application/json';
-
     const payload = {
       model: 'google/gemini-2.5-flash',
-      messages
+      messages,
+      max_tokens: 8192
     };
 
-    if (wantsJson) {
+    if (normalizedSchema) {
+      payload.response_format = {
+        type: 'json_schema',
+        json_schema: {
+          name: 'dse_response',
+          schema: normalizedSchema
+        }
+      };
+    } else if (wantsJson) {
       payload.response_format = { type: 'json_object' };
     }
 
@@ -53,7 +89,7 @@ export default async function handler(req, res) {
 
     let replyText = data.choices?.[0]?.message?.content || '';
 
-    if (wantsJson) {
+    if (wantsJson || normalizedSchema) {
       replyText = replyText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
     }
 
