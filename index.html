@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HKDSE Paper 2 Writing AI Marker | Raimondi College</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .progress-bar-fill {
+      transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: white !important;
+      }
+      .print-break-inside {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased">
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand & School Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
+          DSE
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">
+            HKDSE Paper 2 Writing Marker
+          </h1>
+          <p class="text-xs sm:text-sm font-medium text-indigo-600">
+            Raimondi College | Y. T. Leung
+          </p>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="openRubricBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          View HKEAA Rubric
+        </button>
+
+        <button id="printReportBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          Print / Save Report
+        </button>
+
+        <button id="resetAppBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-white hover:bg-slate-900 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          New Essay / Reset
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Print-only Header -->
+  <div class="hidden print:block px-6 pt-4 pb-2 border-b border-slate-300">
+    <h1 class="text-xl font-bold text-slate-900">HKDSE Paper 2 Writing Marker — Feedback Report</h1>
+    <p class="text-sm text-slate-600">Raimondi College | Y. T. Leung</p>
+  </div>
+
+  <!-- Toast / Inline Notification Banner -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm no-print"></div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- Essay Submission Panel -->
+    <section id="submissionPanel" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-5 sm:px-6 py-4 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Submit Your Writing Practice</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Paste your essay or upload a .txt file for HKEAA-aligned marking and guided improvement.</p>
+        </div>
+        <button id="toggleSubmissionBtn" type="button"
+          class="no-print text-xs font-semibold text-indigo-600 hover:text-indigo-800 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 transition">
+          Hide Panel
+        </button>
+      </div>
+
+      <div id="submissionBody" class="p-5 sm:p-6 space-y-5">
+        <!-- Row 1: Part Selector & Text Type -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Part Selector Pills -->
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Exam Part</label>
+            <div class="inline-flex p-1 bg-slate-100 rounded-xl w-full sm:w-auto">
+              <button type="button" id="partABtn" data-part="Part A"
+                class="part-pill flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition bg-white text-indigo-700 shadow-sm">
+                Part A (~200 words)
+              </button>
+              <button type="button" id="partBBtn" data-part="Part B"
+                class="part-pill flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900">
+                Part B (~400 words)
+              </button>
+            </div>
+          </div>
+
+          <!-- Text Type Dropdown -->
+          <div>
+            <label for="textTypeSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Text Type</label>
+            <select id="textTypeSelect"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+              <option value="Argumentative Essay">Argumentative Essay</option>
+              <option value="Expository Essay">Expository Essay</option>
+              <option value="Opinion Piece">Opinion Piece</option>
+              <option value="Feature Article">Feature Article</option>
+              <option value="Blog Post">Blog Post</option>
+              <option value="Speech">Speech</option>
+              <option value="Letter to the Editor">Letter to the Editor</option>
+              <option value="School Magazine Article">School Magazine Article</option>
+              <option value="Formal Email / Letter">Formal Email / Letter</option>
+              <option value="Proposal / Report">Proposal / Report</option>
+              <option value="Short Story">Short Story</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Row 2: Writing Question / Prompt -->
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <label for="questionInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Writing Question / Prompt
+            </label>
+            <button id="loadSampleBtn" type="button"
+              class="no-print inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3 py-1.5 rounded-lg transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+              Load Sample DSE Question
+            </button>
+          </div>
+          <textarea id="questionInput" rows="3"
+            placeholder="Paste the HKDSE writing prompt here (e.g., Learning English through Social Issues / Workplace Communication)..."
+            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 resize-y"></textarea>
+        </div>
+
+        <!-- Row 3: Student Writing Textarea + Upload -->
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <label for="essayInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Your Writing
+            </label>
+            <div class="flex flex-wrap items-center gap-2">
+              <label for="fileUploadInput"
+                class="no-print cursor-pointer inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 px-3 py-1.5 rounded-lg transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                </svg>
+                Upload .txt File
+              </label>
+              <input id="fileUploadInput" type="file" accept=".txt,text/plain" class="hidden" />
+              <!-- Live Badges -->
+              <span id="wordCountBadge" class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">
+                0 words
+              </span>
+              <span id="charCountBadge" class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600">
+                0 chars
+              </span>
+              <span id="paraCountBadge" class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600">
+                0 paras
+              </span>
+            </div>
+          </div>
+          <textarea id="essayInput" rows="10"
+            placeholder="Paste or type your essay here..."
+            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm leading-relaxed text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 resize-y"></textarea>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1 no-print">
+          <p class="text-xs text-slate-500">
+            Target length: <span id="targetLengthText" class="font-semibold text-slate-700">~200 words (Part A)</span>
+          </p>
+          <button id="markEssayBtn" type="button"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] shadow-md shadow-indigo-200 transition disabled:opacity-50 disabled:cursor-not-allowed">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Mark My Writing
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5-Stage Progress Stepper (Hidden until marking starts) -->
+    <section id="workflowSection" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 no-print">
+        <div class="flex items-center justify-between overflow-x-auto gap-2 pb-1">
+          <div class="step-item flex items-center gap-2 shrink-0" data-step="1">
+            <span class="step-circle w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-indigo-600 text-white">1</span>
+            <span class="step-label text-xs sm:text-sm font-semibold text-indigo-700">Grading</span>
+          </div>
+          <div class="h-0.5 flex-1 bg-slate-200 min-w-[16px]"></div>
+          <div class="step-item flex items-center gap-2 shrink-0" data-step="2">
+            <span class="step-circle w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-slate-200 text-slate-600">2</span>
+            <span class="step-label text-xs sm:text-sm font-medium text-slate-500">Rewrite</span>
+          </div>
+          <div class="h-0.5 flex-1 bg-slate-200 min-w-[16px]"></div>
+          <div class="step-item flex items-center gap-2 shrink-0" data-step="3">
+            <span class="step-circle w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-slate-200 text-slate-600">3</span>
+            <span class="step-label text-xs sm:text-sm font-medium text-slate-500">Grammar &amp; Vocab</span>
+          </div>
+          <div class="h-0.5 flex-1 bg-slate-200 min-w-[16px]"></div>
+          <div class="step-item flex items-center gap-2 shrink-0" data-step="4">
+            <span class="step-circle w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-slate-200 text-slate-600">4</span>
+            <span class="step-label text-xs sm:text-sm font-medium text-slate-500">Practice Exercises</span>
+          </div>
+          <div class="h-0.5 flex-1 bg-slate-200 min-w-[16px]"></div>
+          <div class="step-item flex items-center gap-2 shrink-0" data-step="5">
+            <span class="step-circle w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-slate-200 text-slate-600">5</span>
+            <span class="step-label text-xs sm:text-sm font-medium text-slate-500">Mini Writing Task</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Global Loading Indicator -->
+      <div id="loadingBox" class="hidden bg-white rounded-2xl border border-indigo-200 shadow-sm p-8 text-center space-y-3 no-print">
+        <div class="w-10 h-10 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mx-auto"></div>
+        <p id="loadingMessage" class="text-sm font-semibold text-indigo-700">Marking your essay against HKEAA criteria...</p>
+        <p class="text-xs text-slate-500">This usually takes 5–12 seconds.</p>
+      </div>
+
+      <!-- Global Error Box -->
+      <div id="errorBox" class="hidden bg-rose-50 rounded-2xl border border-rose-200 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 no-print">
+        <div class="space-y-1">
+          <h3 class="text-sm font-bold text-rose-800">Something went wrong</h3>
+          <p id="errorMessage" class="text-xs sm:text-sm text-rose-700"></p>
+        </div>
+        <button id="retryBtn" type="button"
+          class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-700 transition shrink-0">
+          Retry
+        </button>
+      </div>
+
+      <!-- STAGE 1: GRADING -->
+      <div id="stage1Container" class="hidden space-y-5 print-break-inside"></div>
+
+      <!-- STAGE 2: FULL REWRITE + GRAMMAR SELECTOR -->
+      <div id="stage2Container" class="hidden space-y-5 print-break-inside"></div>
+
+      <!-- GRAMMAR ITEM PICKER (Shared for Stage 2 & Stage 3 loop) -->
+      <div id="grammarPickerContainer" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4 no-print">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-slate-900">
+            Which grammar item or language feature do you want to focus on?
+          </h3>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            Select one of the 16 features below, or type your own to launch the Grammar &amp; Vocabulary Workshop.
+          </p>
+        </div>
+        <div id="grammarButtonsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+        <div class="flex flex-col sm:flex-row gap-2 pt-2 border-t border-slate-100">
+          <input id="customGrammarInput" type="text" placeholder="Or type another feature (e.g. Prepositions, Parallelism)..."
+            class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <button id="customGrammarSubmitBtn" type="button"
+            class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition">
+            Explore Feature
+          </button>
+        </div>
+      </div>
+
+      <!-- STAGE 3: GRAMMAR & VOCABULARY WORKSHOP (History supported) -->
+      <div id="stage3Container" class="hidden space-y-6"></div>
+
+      <!-- STAGE 4: PRACTICE EXERCISES -->
+      <div id="stage4Container" class="hidden space-y-5 print-break-inside"></div>
+
+      <!-- STAGE 5: MINI 1-PARAGRAPH WRITING TASK -->
+      <div id="stage5Container" class="hidden space-y-5 print-break-inside"></div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 no-print">
+    HKDSE Paper 2 Writing AI Marker &middot; Raimondi College | Y. T. Leung
+  </footer>
+
+  <!-- HKEAA RUBRIC MODAL POPUP (1–7 Domain Descriptors Only) -->
+  <div id="rubricModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">HKEAA Paper 2 Writing Rubric (Levels 1–7)</h2>
+          <p class="text-xs text-slate-500">Domain Descriptors for Content (C), Language (L), and Organisation (O)</p>
+        </div>
+        <button id="closeRubricBtn" type="button"
+          class="p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-200 transition" aria-label="Close modal">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-4">
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-indigo-600 text-white">
+                <th class="p-3 font-bold w-16 text-center">Score</th>
+                <th class="p-3 font-bold">Content (C)</th>
+                <th class="p-3 font-bold">Language (L)</th>
+                <th class="p-3 font-bold">Organisation (O)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr class="bg-white hover:bg-slate-50">
+                <td class="p-3 font-extrabold text-indigo-700 text-center text-base">7</td>
+                <td class="p-3 text-slate-700">Fulfils all requirements thoroughly; ideas are mature, insightful, well-elaborated with convincing examples; strong audience awareness and completely appropriate tone.</td>
+                <td class="p-3 text-slate-700">Wide range of accurate, sophisticated sentence structures and vocabulary; natural idioms/collocations; virtually error-free; register and style consistently effective.</td>
+                <td class="p-3 text-slate-700">Seamless, logical progression of ideas; strong paragraphing with clear topic sentences; subtle, varied cohesive devices; compelling introduction and conclusion.</td>
+              </tr>
+              <tr class="bg-slate-50/60 hover:bg-slate-50">
+                <td class="p-3 font-extrabold text-indigo-600 text-center text-base">6</td>
+                <td class="p-3 text-slate-700">Addresses the prompt fully with relevant, well-developed ideas and supporting details; clear awareness of audience, purpose, and text type.</td>
+                <td class="p-3 text-slate-700">Good variety of complex sentences and precise vocabulary; minor slips do not impede communication; appropriate tone and register maintained throughout.</td>
+                <td class="p-3 text-slate-700">Clear, well-structured paragraphs with logical flow; effective use of connectives and signposts; cohesive overall structure.</td>
+              </tr>
+              <tr class="bg-white hover:bg-slate-50">
+                <td class="p-3 font-extrabold text-emerald-700 text-center text-base">5</td>
+                <td class="p-3 text-slate-700">Covers the main requirements clearly with relevant ideas; mostly well-elaborated though some points could be developed further; generally appropriate tone.</td>
+                <td class="p-3 text-slate-700">Competent control of simple and some complex structures; adequate range of vocabulary; occasional grammatical or lexical errors rarely affect clarity.</td>
+                <td class="p-3 text-slate-700">Generally well-organised with clear paragraph breaks; ideas linked logically using common cohesive devices; clear intro and conclusion.</td>
+              </tr>
+              <tr class="bg-slate-50/60 hover:bg-slate-50">
+                <td class="p-3 font-extrabold text-emerald-600 text-center text-base">4</td>
+                <td class="p-3 text-slate-700">Addresses the prompt adequately with relevant ideas, though elaboration may be uneven or somewhat general; basic awareness of audience and text type.</td>
+                <td class="p-3 text-slate-700">Clear meaning despite noticeable errors in complex structures; everyday vocabulary used appropriately; occasional awkward phrasing or register slips.</td>
+                <td class="p-3 text-slate-700">Satisfactory paragraphing and overall structure; basic linking words used; occasional abrupt transitions or repetitive connectors.</td>
+              </tr>
+              <tr class="bg-white hover:bg-slate-50">
+                <td class="p-3 font-extrabold text-amber-600 text-center text-base">3</td>
+                <td class="p-3 text-slate-700">Attempts to address the prompt; ideas are simple, limited, or occasionally repetitive/off-topic; limited elaboration.</td>
+                <td class="p-3 text-slate-700">Relies mostly on simple sentences; frequent grammatical and spelling errors sometimes require effort to understand; limited vocabulary range.</td>
+                <td class="p-3 text-slate-700">Basic attempt at paragraphing; ideas loosely connected; relies on very simple or repetitive linking words.</td>
+              </tr>
+              <tr class="bg-slate-50/60 hover:bg-slate-50">
+                <td class="p-3 font-extrabold text-orange-600 text-center text-base">2</td>
+                <td class="p-3 text-slate-700">Only partially addresses the prompt; very brief, underdeveloped, or largely irrelevant ideas; little awareness of text type.</td>
+                <td class="p-3 text-slate-700">Frequent, serious errors in basic grammar and word choice frequently obscure meaning; very narrow vocabulary.</td>
+                <td class="p-3 text-slate-700">Weak organisation; unclear paragraph boundaries; minimal or confusing cohesion between ideas.</td>
+              </tr>
+              <tr class="bg-white hover:bg-slate-50">
+                <td class="p-3 font-extrabold text-rose-600 text-center text-base">1</td>
+                <td class="p-3 text-slate-700">Minimal relevant content; fails to address the task or copies heavily from the prompt.</td>
+                <td class="p-3 text-slate-700">Pervasive language errors make the writing largely unintelligible; extremely limited vocabulary.</td>
+                <td class="p-3 text-slate-700">No coherent structure or paragraphing; disconnected words or fragments.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // STATE & CONSTANTS
+    // =========================================================================
+    const APP_STATE = {
+      part: 'Part A',
+      textType: 'Argumentative Essay',
+      question: '',
+      essay: '',
+      currentStage: 1,
+      stage1Data: null,
+      stage2Data: null,
+      selectedGrammarItems: [],
+      stage3History: [],
+      stage4Data: null,
+      stage5TaskData: null,
+      lastAction: null
+    };
+
+    const GRAMMAR_ITEMS = [
+      '1. Tenses',
+      '2. Active vs. passive voice',
+      '3. Relative clauses',
+      '4. Conditionals',
+      '5. Modal verbs',
+      '6. Collocation',
+      '7. Inversion',
+      '8. Sentence structure (simple/compound/complex)',
+      '9. Participle phrases',
+      '10. Cleft sentences',
+      '11. Cohesive devices (connectives, signposts)',
+      '12. Vocabulary range and register',
+      '13. Hedging and cautious language',
+      '14. Formal tone and style',
+      '15. Punctuation and comma splices',
+      '16. Subject–verb agreement'
+    ];
+
+    const SAMPLE_QUESTIONS = {
+      'Part A': {
+        textType: 'School Magazine Article',
+        question: 'Your school is planning to introduce a "No-Phone Day" once a week to encourage face-to-face interaction among students. Write an article for your school magazine discussing the benefits of this initiative and suggesting two fun activities students can do during recess and lunch without their phones. (Write about 200 words.)'
+      },
+      'Part B': {
+        textType: 'Argumentative Essay',
+        question: 'Learning English through Social Issues: Many Hong Kong secondary school students rely heavily on AI tools to complete their homework and study for exams. Some educators argue that this weakens students\' independent thinking, while others believe AI is an essential learning partner. Write an argumentative essay discussing whether secondary schools should allow students to use AI tools for academic assignments. Give reasons to support your view. (Write about 400 words.)'
+      }
+    };
+
+    // Strict System Instruction following all HKDSE marking & calibration rules
+    const SYSTEM_INSTRUCTION = `You are an expert HKDSE English Language Paper 2 Writing Marker using the official HKEAA rubric, Level 1–5 exemplars, and HKEAA Marker's Reports.
+
+SCORING RULES:
+- Award an Overall Level (Level 1 to Level 7) and a breakdown out of 21: Content (C): /7, Language (L): /7, Organisation (O): /7.
+- Exact Level mapping:
+  - Level 7: 19–21
+  - Level 6: 17–18
+  - Level 5: 16
+  - Level 4: 13–15
+  - Level 3: 10–12
+  - Level 2: 6–9
+  - Level 1: 0–5
+- Ensure totalScore = contentScore + languageScore + organisationScore, and overallLevel strictly matches the mapping above.
+
+CALIBRATION:
+- Strictly follow the HKEAA rubric and exemplars.
+- View the student's work from the perspective of Hong Kong secondary school ESL teenagers (S4–S6) writing under a tight exam time limit (NOT professional writers, NOT demanding error-free perfection).
+- When deciding between a stricter or more lenient mark, always be consistently lenient across all three domains (C, L, O) at the same time.
+- NEVER mention whether you are being strict or lenient.
+- NEVER mention specific years like "2018–2024" in your tips or feedback. Simply refer to "HKEAA Marker's Report" or "HKEAA exemplars".
+- Always include an authentic, actionable HKEAA Marker's Report & Exemplar Tip (e.g., audience awareness, avoiding memorised chunks/clichés, matching register/tone to text type, avoiding over-long unfocused responses, balancing syntax variety with clarity) in EVERY stage.`;
+
+    // =========================================================================
+    // DOM ELEMENTS
+    // =========================================================================
+    const el = {
+      openRubricBtn: document.getElementById('openRubricBtn'),
+      closeRubricBtn: document.getElementById('closeRubricBtn'),
+      rubricModal: document.getElementById('rubricModal'),
+      printReportBtn: document.getElementById('printReportBtn'),
+      resetAppBtn: document.getElementById('resetAppBtn'),
+      toggleSubmissionBtn: document.getElementById('toggleSubmissionBtn'),
+      submissionBody: document.getElementById('submissionBody'),
+      partABtn: document.getElementById('partABtn'),
+      partBBtn: document.getElementById('partBBtn'),
+      textTypeSelect: document.getElementById('textTypeSelect'),
+      questionInput: document.getElementById('questionInput'),
+      loadSampleBtn: document.getElementById('loadSampleBtn'),
+      essayInput: document.getElementById('essayInput'),
+      fileUploadInput: document.getElementById('fileUploadInput'),
+      wordCountBadge: document.getElementById('wordCountBadge'),
+      charCountBadge: document.getElementById('charCountBadge'),
+      paraCountBadge: document.getElementById('paraCountBadge'),
+      targetLengthText: document.getElementById('targetLengthText'),
+      markEssayBtn: document.getElementById('markEssayBtn'),
+      workflowSection: document.getElementById('workflowSection'),
+      loadingBox: document.getElementById('loadingBox'),
+      loadingMessage: document.getElementById('loadingMessage'),
+      errorBox: document.getElementById('errorBox'),
+      errorMessage: document.getElementById('errorMessage'),
+      retryBtn: document.getElementById('retryBtn'),
+      stage1Container: document.getElementById('stage1Container'),
+      stage2Container: document.getElementById('stage2Container'),
+      grammarPickerContainer: document.getElementById('grammarPickerContainer'),
+      grammarButtonsGrid: document.getElementById('grammarButtonsGrid'),
+      customGrammarInput: document.getElementById('customGrammarInput'),
+      customGrammarSubmitBtn: document.getElementById('customGrammarSubmitBtn'),
+      stage3Container: document.getElementById('stage3Container'),
+      stage4Container: document.getElementById('stage4Container'),
+      stage5Container: document.getElementById('stage5Container'),
+      toastContainer: document.getElementById('toastContainer')
+    };
+
+    // =========================================================================
+    // UTILITIES
+    // =========================================================================
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatParagraphs(text) {
+      if (!text) return '';
+      return escapeHtml(text)
+        .split(/\n+/)
+        .filter(p => p.trim().length > 0)
+        .map(p => `<p class="mb-3 last:mb-0 leading-relaxed">${p.trim()}</p>`)
+        .join('');
+    }
+
+    function showToast(message, type = 'info') {
+      const colors = {
+        info: 'bg-slate-800 text-white',
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white'
+      };
+      const toast = document.createElement('div');
+      toast.className = `px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium ${colors[type] || colors.info} transition-opacity duration-300`;
+      toast.textContent = message;
+      el.toastContainer.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add('opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function countWords(text) {
+      const trimmed = text.trim();
+      if (!trimmed) return 0;
+      return trimmed.split(/\s+/).length;
+    }
+
+    function updateEssayStats() {
+      const text = el.essayInput.value;
+      const words = countWords(text);
+      const chars = text.length;
+      const paras = text.trim() ? text.trim().split(/\n\s*\n/).filter(p => p.trim()).length : 0;
+
+      el.wordCountBadge.textContent = `${words} words`;
+      el.charCountBadge.textContent = `${chars} chars`;
+      el.paraCountBadge.textContent = `${paras} paras`;
+
+      const target = APP_STATE.part === 'Part A' ? 200 : 400;
+      const minGood = APP_STATE.part === 'Part A' ? 160 : 340;
+      const maxGood = APP_STATE.part === 'Part A' ? 260 : 500;
+
+      if (words >= minGood && words <= maxGood) {
+        el.wordCountBadge.className = 'inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200';
+      } else if (words > 0) {
+        el.wordCountBadge.className = 'inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200';
+      } else {
+        el.wordCountBadge.className = 'inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700';
+      }
+      el.targetLengthText.textContent = `~${target} words (${APP_STATE.part})`;
+    }
+
+    function updateStepper(activeStep) {
+      APP_STATE.currentStage = Math.max(APP_STATE.currentStage, activeStep);
+      document.querySelectorAll('.step-item').forEach(item => {
+        const stepNum = parseInt(item.dataset.step, 10);
+        const circle = item.querySelector('.step-circle');
+        const label = item.querySelector('.step-label');
+        if (stepNum < activeStep) {
+          circle.className = 'step-circle w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-emerald-600 text-white';
+          label.className = 'step-label text-xs sm:text-sm font-semibold text-emerald-700';
+        } else if (stepNum === activeStep) {
+          circle.className = 'step-circle w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-indigo-600 text-white ring-4 ring-indigo-100';
+          label.className = 'step-label text-xs sm:text-sm font-bold text-indigo-700';
+        } else {
+          circle.className = 'step-circle w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-slate-200 text-slate-600';
+          label.className = 'step-label text-xs sm:text-sm font-medium text-slate-500';
+        }
+      });
+    }
+
+    function setLoading(isLoading, message = 'Working on your feedback...') {
+      if (isLoading) {
+        el.errorBox.classList.add('hidden');
+        el.loadingMessage.textContent = message;
+        el.loadingBox.classList.remove('hidden');
+        el.loadingBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        el.loadingBox.classList.add('hidden');
+      }
+    }
+
+    function showError(msg, retryFn) {
+      setLoading(false);
+      el.errorMessage.textContent = msg;
+      el.errorBox.classList.remove('hidden');
+      APP_STATE.lastAction = retryFn;
+      el.errorBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function renderMarkerTipBox(tipText) {
+      return `
+        <div class="bg-amber-50/90 border border-amber-200 rounded-xl p-4 flex items-start gap-3">
+          <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-amber-800">HKEAA Marker's Report Tip</h4>
+            <p class="text-sm text-amber-950 mt-1 leading-relaxed">${escapeHtml(tipText)}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // GEMINI API CLIENT (Auto-detects Vercel Proxy /api/gemini OR Direct Preview)
+    // =========================================================================
+    async function callGeminiJSON(userPrompt, responseSchema) {
+      const payload = {
+        contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+        systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: responseSchema
+        }
+      };
+
+      const apiKey = ""; // Automatically provided in Canvas preview; unused when Vercel /api/gemini proxy is active.
+      const directUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      // Use Vercel serverless proxy when hosted on a live domain (e.g. *.vercel.app or custom domain)
+      const host = window.location.hostname || '';
+      const isHosted = (window.location.protocol === 'https:' || window.location.protocol === 'http:') &&
+        host !== '' &&
+        !host.includes('googleusercontent') &&
+        !host.includes('webcontainer') &&
+        !host.includes('localhost') &&
+        !host.includes('127.0.0.1');
+
+      const delays = [1000, 2000, 4000];
+      let lastErr = null;
+
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          let response;
+          if (isHosted) {
+            response = await fetch('/api/gemini', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            // Fallback to direct if /api/gemini doesn't exist
+            if (response.status === 404) {
+              response = await fetch(directUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+              });
+            }
+          } else {
+            response = await fetch(directUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+          }
+
+          if (!response.ok) {
+            const errText = await response.text().catch(() => '');
+            throw new Error(`API error (${response.status}): ${errText.slice(0, 180) || response.statusText}`);
+          }
+
+          const result = await response.json();
+          const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawText) {
+            throw new Error('The AI returned an empty response. Please try again.');
+          }
+          return JSON.parse(rawText);
+        } catch (err) {
+          lastErr = err;
+          if (attempt < delays.length) {
+            await new Promise(res => setTimeout(res, delays[attempt]));
+          }
+        }
+      }
+      throw lastErr || new Error('Failed to connect to the AI marking service.');
+    }
+
+    // =========================================================================
+    // STAGE 1: GRADING
+    // =========================================================================
+    async function runStage1() {
+      const question = el.questionInput.value.trim();
+      const essay = el.essayInput.value.trim();
+      if (!essay || countWords(essay) < 15) {
+        showToast('Please paste or upload your essay (at least 15 words) before marking.', 'error');
+        return;
+      }
+
+      APP_STATE.question = question || 'No specific question provided — evaluate based on the selected text type and exam part.';
+      APP_STATE.essay = essay;
+      APP_STATE.textType = el.textTypeSelect.value;
+
+      el.workflowSection.classList.remove('hidden');
+      updateStepper(1);
+      setLoading(true, 'Stage 1: Marking your essay using HKEAA Paper 2 criteria...');
+
+      const prompt = `Mark the following HKDSE English Language Paper 2 essay.
+Exam Part: ${APP_STATE.part}
+Text Type: ${APP_STATE.textType}
+Question / Prompt: ${APP_STATE.question}
+
+Student Essay:
+"""
+${APP_STATE.essay}
+"""
+
+Provide accurate scores (Content /7, Language /7, Organisation /7, Total /21, Overall Level 1–7), specific constructive feedback for each domain with strengths and areas for improvement, and an authentic HKEAA Marker's Report Tip.`;
+
+      const schema = {
+        type: 'OBJECT',
+        properties: {
+          overallLevel: { type: 'INTEGER' },
+          totalScore: { type: 'INTEGER' },
+          contentScore: { type: 'INTEGER' },
+          languageScore: { type: 'INTEGER' },
+          organisationScore: { type: 'INTEGER' },
+          overallSummary: { type: 'STRING' },
+          contentFeedback: { type: 'STRING' },
+          languageFeedback: { type: 'STRING' },
+          organisationFeedback: { type: 'STRING' },
+          markerReportTip: { type: 'STRING' }
+        },
+        required: [
+          'overallLevel', 'totalScore', 'contentScore', 'languageScore',
+          'organisationScore', 'overallSummary', 'contentFeedback',
+          'languageFeedback', 'organisationFeedback', 'markerReportTip'
+        ]
+      };
+
+      try {
+        const data = await callGeminiJSON(prompt, schema);
+        APP_STATE.stage1Data = data;
+        renderStage1(data);
+        setLoading(false);
+        el.stage1Container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (err) {
+        showError(err.message, runStage1);
+      }
+    }
+
+    function renderStage1(data) {
+      const cPct = Math.round((data.contentScore / 7) * 100);
+      const lPct = Math.round((data.languageScore / 7) * 100);
+      const oPct = Math.round((data.organisationScore / 7) * 100);
+
+      el.stage1Container.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Stage 1</span>
+              <h2 class="text-xl font-extrabold text-slate-900">HKEAA Grading &amp; Domain Feedback</h2>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
+              ${escapeHtml(APP_STATE.part)} &middot; ${escapeHtml(APP_STATE.textType)}
+            </span>
+          </div>
+
+          <!-- Score Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+            <div class="col-span-2 lg:col-span-1 bg-indigo-600 text-white rounded-2xl p-4 flex flex-col justify-center items-center text-center shadow-sm">
+              <span class="text-xs font-semibold uppercase tracking-wider text-indigo-200">Overall Level</span>
+              <span class="text-3xl sm:text-4xl font-extrabold mt-1">Level ${escapeHtml(data.overallLevel)}</span>
+            </div>
+
+            <div class="bg-slate-900 text-white rounded-2xl p-4 flex flex-col justify-center items-center text-center shadow-sm">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Score</span>
+              <span class="text-2xl sm:text-3xl font-extrabold mt-1">${escapeHtml(data.totalScore)}<span class="text-base font-medium text-slate-400">/21</span></span>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-600">Content (C)</span>
+                <span class="text-lg font-extrabold text-indigo-700">${escapeHtml(data.contentScore)}/7</span>
+              </div>
+              <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden mt-3">
+                <div class="progress-bar-fill bg-indigo-600 h-full rounded-full" style="width: 0%" data-target="${cPct}%"></div>
+              </div>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-600">Language (L)</span>
+                <span class="text-lg font-extrabold text-emerald-700">${escapeHtml(data.languageScore)}/7</span>
+              </div>
+              <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden mt-3">
+                <div class="progress-bar-fill bg-emerald-600 h-full rounded-full" style="width: 0%" data-target="${lPct}%"></div>
+              </div>
+            </div>
+
+            <div class="col-span-2 lg:col-span-1 bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-600">Organisation (O)</span>
+                <span class="text-lg font-extrabold text-violet-700">${escapeHtml(data.organisationScore)}/7</span>
+              </div>
+              <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden mt-3">
+                <div class="progress-bar-fill bg-violet-600 h-full rounded-full" style="width: 0%" data-target="${oPct}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Overall Summary -->
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 text-sm text-slate-700 leading-relaxed">
+            <span class="font-bold text-slate-900">Overall Comment: </span>${escapeHtml(data.overallSummary)}
+          </div>
+
+          <!-- Domain Feedback Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="rounded-xl border border-indigo-100 bg-indigo-50/40 p-4 space-y-2">
+              <h3 class="text-sm font-bold text-indigo-900">Content (C: ${escapeHtml(data.contentScore)}/7)</h3>
+              <div class="text-sm text-slate-700">${formatParagraphs(data.contentFeedback)}</div>
+            </div>
+            <div class="rounded-xl border border-emerald-100 bg-emerald-50/40 p-4 space-y-2">
+              <h3 class="text-sm font-bold text-emerald-900">Language (L: ${escapeHtml(data.languageScore)}/7)</h3>
+              <div class="text-sm text-slate-700">${formatParagraphs(data.languageFeedback)}</div>
+            </div>
+            <div class="rounded-xl border border-violet-100 bg-violet-50/40 p-4 space-y-2">
+              <h3 class="text-sm font-bold text-violet-900">Organisation (O: ${escapeHtml(data.organisationScore)}/7)</h3>
+              <div class="text-sm text-slate-700">${formatParagraphs(data.organisationFeedback)}</div>
+            </div>
+          </div>
+
+          <!-- HKEAA Tip -->
+          ${renderMarkerTipBox(data.markerReportTip)}
+
+          <!-- Next Step Prompt -->
+          <div class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 no-print">
+            <p class="text-base font-bold text-slate-900">Do you want me to rewrite it for you?</p>
+            <div class="flex flex-wrap gap-2.5 w-full sm:w-auto">
+              <button id="yesRewriteBtn" type="button"
+                class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition">
+                Yes — Rewrite My Essay
+              </button>
+              <button id="noRewriteBtn" type="button"
+                class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                No — Skip to Grammar Focus
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      el.stage1Container.classList.remove('hidden');
+
+      // Animate progress bars
+      requestAnimationFrame(() => {
+        el.stage1Container.querySelectorAll('.progress-bar-fill').forEach(bar => {
+          bar.style.width = bar.dataset.target;
+        });
+      });
+
+      document.getElementById('yesRewriteBtn').addEventListener('click', runStage2);
+      document.getElementById('noRewriteBtn').addEventListener('click', () => {
+        updateStepper(2);
+        showGrammarPicker();
+      });
+    }
+
+    // =========================================================================
+    // STAGE 2: FULL REWRITE
+    // =========================================================================
+    async function runStage2() {
+      updateStepper(2);
+      setLoading(true, 'Stage 2: Crafting a high-scoring HKDSE rewrite of your essay...');
+
+      const prompt = `Rewrite the entire student essay below based on the original, matching the question, text type (${APP_STATE.textType}), exam part (${APP_STATE.part}), tone, register, and audience awareness.
+Question: ${APP_STATE.question}
+
+Original Student Essay:
+"""
+${APP_STATE.essay}
+"""
+
+Upgrade the essay across all three domains:
+- Content: suitable examples, sufficient elaboration/explanation, relevant news/tertiary research evidence where appropriate, and rebuttal/counterargument if argumentative.
+- Language: varied sentence patterns (inversions, relative clauses, participle phrases, adjective patterns, adverbial phrases, rhetorical devices, cleft sentences, parallel structures like couplets/triplets), advanced vocabulary, synonyms, and suitable idioms/proverbs or famous quotes (in moderation).
+- Organisation: clear topic sentences, discourse markers, connectives, signposts, suitable title (if appropriate for the text type), contextualised introduction, and a succinct conclusion showing vision and hope.
+
+Also provide a brief bullet-point list of key improvements made and an authentic HKEAA Marker's Report Tip.`;
+
+      const schema = {
+        type: 'OBJECT',
+        properties: {
+          title: { type: 'STRING' },
+          rewrittenEssay: { type: 'STRING' },
+          keyImprovements: {
+            type: 'ARRAY',
+            items: { type: 'STRING' }
+          },
+          markerReportTip: { type: 'STRING' }
+        },
+        required: ['title', 'rewrittenEssay', 'keyImprovements', 'markerReportTip']
+      };
+
+      try {
+        const data = await callGeminiJSON(prompt, schema);
+        APP_STATE.stage2Data = data;
+        renderStage2(data);
+        setLoading(false);
+        showGrammarPicker();
+        el.stage2Container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (err) {
+        showError(err.message, runStage2);
+      }
+    }
+
+    function renderStage2(data) {
+      const improvementsHtml = (data.keyImprovements || [])
+        .map(item => `<li class="flex items-start gap-2"><span class="text-emerald-600 font-bold mt-0.5">&bull;</span><span>${escapeHtml(item)}</span></li>`)
+        .join('');
+
+      el.stage2Container.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Stage 2</span>
+              <h2 class="text-xl font-extrabold text-slate-900">Upgraded Full Rewrite</h2>
+            </div>
+            <button id="copyRewriteBtn" type="button"
+              class="no-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+              Copy Rewrite
+            </button>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 sm:p-6 space-y-3">
+            ${data.title ? `<h3 class="text-base sm:text-lg font-bold text-slate-900 text-center pb-2 border-b border-slate-200">${escapeHtml(data.title)}</h3>` : ''}
+            <div class="text-sm sm:text-[15px] text-slate-800 leading-relaxed">
+              ${formatParagraphs(data.rewrittenEssay)}
+            </div>
+          </div>
+
+          <div class="bg-emerald-50/60 border border-emerald-200 rounded-xl p-4 space-y-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-800">Key Enhancements Made</h4>
+            <ul class="text-sm text-slate-700 space-y-1.5">${improvementsHtml}</ul>
+          </div>
+
+          ${renderMarkerTipBox(data.markerReportTip)}
+        </div>
+      `;
+      el.stage2Container.classList.remove('hidden');
+
+      document.getElementById('copyRewriteBtn').addEventListener('click', () => {
+        const fullText = (data.title ? data.title + '\n\n' : '') + data.rewrittenEssay;
+        const temp = document.createElement('textarea');
+        temp.value = fullText;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        showToast('Rewritten essay copied to clipboard!', 'success');
+      });
+    }
+
+    function showGrammarPicker() {
+      el.grammarButtonsGrid.innerHTML = GRAMMAR_ITEMS.map(item => `
+        <button type="button" data-feature="${escapeHtml(item)}"
+          class="grammar-choice-btn text-left px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-800 text-xs sm:text-sm font-medium text-slate-700 transition">
+          ${escapeHtml(item)}
+        </button>
+      `).join('');
+
+      el.grammarButtonsGrid.querySelectorAll('.grammar-choice-btn').forEach(btn => {
+        btn.addEventListener('click', () => runStage3(btn.dataset.feature));
+      });
+
+      el.grammarPickerContainer.classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // STAGE 3: GRAMMAR & VOCABULARY WORKSHOP
+    // =========================================================================
+    async function runStage3(feature) {
+      const cleanFeature = feature.trim();
+      if (!cleanFeature) {
+        showToast('Please select or type a grammar/language feature.', 'error');
+        return;
+      }
+      if (!APP_STATE.selectedGrammarItems.includes(cleanFeature)) {
+        APP_STATE.selectedGrammarItems.push(cleanFeature);
+      }
+
+      updateStepper(3);
+      setLoading(true, `Stage 3: Building Grammar & Vocabulary Workshop for "${cleanFeature}"...`);
+
+      const prompt = `Create a focused HKDSE Grammar & Vocabulary Workshop for the selected feature: "${cleanFeature}".
+Based on the student's original essay below:
+"""
+${APP_STATE.essay}
+"""
+
+Generate:
+1. A comparison table of 5 sentences taken from the student's original essay, rewritten to demonstrate "${cleanFeature}", with a clear explanation for each.
+2. A vocabulary synonyms table of 5 words/phrases taken from the student's original essay, showing context-fitting advanced synonyms and how they fit the context.
+3. An authentic HKEAA Marker's Report Tip related to this feature.`;
+
+      const schema = {
+        type: 'OBJECT',
+        properties: {
+          featureName: { type: 'STRING' },
+          sentenceComparisons: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                originalSentence: { type: 'STRING' },
+                rewrittenVersion: { type: 'STRING' },
+                explanation: { type: 'STRING' }
+              },
+              required: ['originalSentence', 'rewrittenVersion', 'explanation']
+            }
+          },
+          vocabSynonyms: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                originalWord: { type: 'STRING' },
+                synonyms: { type: 'STRING' },
+                contextFit: { type: 'STRING' }
+              },
+              required: ['originalWord', 'synonyms', 'contextFit']
+            }
+          },
+          markerReportTip: { type: 'STRING' }
+        },
+        required: ['featureName', 'sentenceComparisons', 'vocabSynonyms', 'markerReportTip']
+      };
+
+      try {
+        const data = await callGeminiJSON(prompt, schema);
+        APP_STATE.stage3History.push(data);
+        renderStage3Card(data, APP_STATE.stage3History.length);
+        setLoading(false);
+      } catch (err) {
+        showError(err.message, () => runStage3(cleanFeature));
+      }
+    }
+
+    function renderStage3Card(data, index) {
+      el.stage3Container.classList.remove('hidden');
+
+      const sentenceRows = (data.sentenceComparisons || []).map(row => `
+        <tr class="border-t border-slate-200 hover:bg-slate-50/70">
+          <td class="p-3 text-slate-600 align-top">${escapeHtml(row.originalSentence)}</td>
+          <td class="p-3 text-indigo-900 font-medium bg-indigo-50/30 align-top">${escapeHtml(row.rewrittenVersion)}</td>
+          <td class="p-3 text-slate-700 align-top">${escapeHtml(row.explanation)}</td>
+        </tr>
+      `).join('');
+
+      const vocabRows = (data.vocabSynonyms || []).map(row => `
+        <tr class="border-t border-slate-200 hover:bg-slate-50/70">
+          <td class="p-3 font-semibold text-slate-800 align-top">${escapeHtml(row.originalWord)}</td>
+          <td class="p-3 font-medium text-emerald-800 bg-emerald-50/30 align-top">${escapeHtml(row.synonyms)}</td>
+          <td class="p-3 text-slate-700 align-top">${escapeHtml(row.contextFit)}</td>
+        </tr>
+      `).join('');
+
+      const card = document.createElement('div');
+      card.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5 print-break-inside';
+      card.innerHTML = `
+        <div class="border-b border-slate-100 pb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Stage 3 &middot; Workshop #${index}</span>
+          <h2 class="text-xl font-extrabold text-slate-900">Focus: ${escapeHtml(data.featureName)}</h2>
+        </div>
+
+        <!-- Table 1: Sentence Comparison -->
+        <div class="space-y-2">
+          <h3 class="text-sm font-bold text-slate-800">1. Sentence Upgrade Comparison (5 Sentences from Your Essay)</h3>
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700">
+                  <th class="p-3 font-bold w-1/3">Original Sentence</th>
+                  <th class="p-3 font-bold w-1/3">Rewritten Version</th>
+                  <th class="p-3 font-bold w-1/3">Explanation</th>
+                </tr>
+              </thead>
+              <tbody>${sentenceRows}</tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Table 2: Vocabulary Synonyms -->
+        <div class="space-y-2">
+          <h3 class="text-sm font-bold text-slate-800">2. Context-Fitting Vocabulary Upgrades (5 Words from Your Essay)</h3>
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700">
+                  <th class="p-3 font-bold w-1/4">Original Word</th>
+                  <th class="p-3 font-bold w-1/3">Context-Fitting Synonyms</th>
+                  <th class="p-3 font-bold">How They Fit the Context</th>
+                </tr>
+              </thead>
+              <tbody>${vocabRows}</tbody>
+            </table>
+          </div>
+        </div>
+
+        ${renderMarkerTipBox(data.markerReportTip)}
+
+        <!-- Next Step Prompt -->
+        <div class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 no-print">
+          <p class="text-base font-bold text-slate-900">Do you want to look into another grammar or language item?</p>
+          <div class="flex flex-wrap gap-2.5 w-full sm:w-auto">
+            <button type="button" class="choose-another-btn flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              Yes — Choose Another Item
+            </button>
+            <button type="button" class="go-stage4-btn flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition">
+              No — Generate Practice Exercises
+            </button>
+          </div>
+        </div>
+      `;
+
+      el.stage3Container.appendChild(card);
+
+      card.querySelector('.choose-another-btn').addEventListener('click', () => {
+        el.grammarPickerContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+      card.querySelector('.go-stage4-btn').addEventListener('click', runStage4);
+
+      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // =========================================================================
+    // STAGE 4: PRACTICE EXERCISES
+    // =========================================================================
+    async function runStage4() {
+      updateStepper(4);
+      const focusList = APP_STATE.selectedGrammarItems.join(', ') || 'General HKDSE Grammar & Style';
+      setLoading(true, `Stage 4: Generating interactive practice exercises for ${focusList}...`);
+
+      const prompt = `Generate short, engaging HKDSE-level practice exercises focusing on: ${focusList}.
+Context/Topic: ${APP_STATE.question}
+
+Include:
+1. Part 1: Fill-in-the-blanks (5 items) with a sentence containing a blank "_____" and a brief hint, plus the model answer and explanation.
+2. Part 2: Sentence rewriting (4 items) where the student rewrites a given sentence using the target feature, plus the model answer and explanation.
+3. An authentic HKEAA Marker's Report Tip.`;
+
+      const schema = {
+        type: 'OBJECT',
+        properties: {
+          focusSummary: { type: 'STRING' },
+          fillInBlanks: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                question: { type: 'STRING' },
+                hint: { type: 'STRING' },
+                answer: { type: 'STRING' },
+                explanation: { type: 'STRING' }
+              },
+              required: ['question', 'hint', 'answer', 'explanation']
+            }
+          },
+          sentenceRewriting: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                original: { type: 'STRING' },
+                instruction: { type: 'STRING' },
+                modelAnswer: { type: 'STRING' },
+                explanation: { type: 'STRING' }
+              },
+              required: ['original', 'instruction', 'modelAnswer', 'explanation']
+            }
+          },
+          markerReportTip: { type: 'STRING' }
+        },
+        required: ['focusSummary', 'fillInBlanks', 'sentenceRewriting', 'markerReportTip']
+      };
+
+      try {
+        const data = await callGeminiJSON(prompt, schema);
+        APP_STATE.stage4Data = data;
+        renderStage4(data);
+        setLoading(false);
+        el.stage4Container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (err) {
+        showError(err.message, runStage4);
+      }
+    }
+
+    function renderStage4(data) {
+      const blanksHtml = (data.fillInBlanks || []).map((item, idx) => `
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <p class="text-sm font-medium text-slate-800"><span class="font-bold text-indigo-600">Q${idx + 1}.</span> ${escapeHtml(item.question)}</p>
+          <p class="text-xs text-slate-500">Hint: ${escapeHtml(item.hint)}</p>
+          <input type="text" placeholder="Type your answer..."
+            class="w-full sm:w-2/3 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <div class="stage4-answer hidden mt-2 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs sm:text-sm">
+            <p class="font-bold text-emerald-800">Model Answer: ${escapeHtml(item.answer)}</p>
+            <p class="text-emerald-900 mt-0.5">${escapeHtml(item.explanation)}</p>
+          </div>
+        </div>
+      `).join('');
+
+      const rewriteHtml = (data.sentenceRewriting || []).map((item, idx) => `
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <p class="text-sm font-medium text-slate-800"><span class="font-bold text-indigo-600">Q${idx + 1}.</span> ${escapeHtml(item.original)}</p>
+          <p class="text-xs font-semibold text-indigo-700">Task: ${escapeHtml(item.instruction)}</p>
+          <textarea rows="2" placeholder="Write your rewritten sentence..."
+            class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          <div class="stage4-answer hidden mt-2 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs sm:text-sm">
+            <p class="font-bold text-emerald-800">Model Answer: ${escapeHtml(item.modelAnswer)}</p>
+            <p class="text-emerald-900 mt-0.5">${escapeHtml(item.explanation)}</p>
+          </div>
+        </div>
+      `).join('');
+
+      el.stage4Container.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Stage 4</span>
+              <h2 class="text-xl font-extrabold text-slate-900">Targeted Practice Exercises</h2>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Focus: ${escapeHtml(data.focusSummary)}</p>
+            </div>
+            <button id="toggleAnswersBtn" type="button"
+              class="no-print px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition">
+              Show Model Answers &amp; Explanations
+            </button>
+          </div>
+
+          <div class="space-y-3">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-600">Part 1: Fill-in-the-Blanks (5 Items)</h3>
+            <div class="space-y-3">${blanksHtml}</div>
+          </div>
+
+          <div class="space-y-3">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-600">Part 2: Sentence Rewriting</h3>
+            <div class="space-y-3">${rewriteHtml}</div>
+          </div>
+
+          ${renderMarkerTipBox(data.markerReportTip)}
+
+          <div class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 no-print">
+            <p class="text-base font-bold text-slate-900">Ready to put this into practice with a mini writing task (1 paragraph)?</p>
+            <button id="goStage5Btn" type="button"
+              class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition">
+              Create Mini Writing Task
+            </button>
+          </div>
+        </div>
+      `;
+
+      el.stage4Container.classList.remove('hidden');
+
+      let answersVisible = false;
+      const toggleBtn = document.getElementById('toggleAnswersBtn');
+      toggleBtn.addEventListener('click', () => {
+        answersVisible = !answersVisible;
+        el.stage4Container.querySelectorAll('.stage4-answer').forEach(box => {
+          box.classList.toggle('hidden', !answersVisible);
+        });
+        toggleBtn.textContent = answersVisible ? 'Hide Model Answers & Explanations' : 'Show Model Answers & Explanations';
+      });
+
+      document.getElementById('goStage5Btn').addEventListener('click', runStage5Task);
+    }
+
+    // =========================================================================
+    // STAGE 5: MINI 1-PARAGRAPH WRITING TASK
+    // =========================================================================
+    async function runStage5Task() {
+      updateStepper(5);
+      const focusList = APP_STATE.selectedGrammarItems.join(', ') || 'General HKDSE Grammar & Style';
+      setLoading(true, 'Stage 5: Creating your targeted 1-paragraph mini writing task...');
+
+      const prompt = `Create a targeted 1-paragraph HKDSE-style mini writing task (approx. 80–120 words) that lets the student practise: ${focusList}.
+Base it loosely on the theme of their original writing (${APP_STATE.textType}: ${APP_STATE.question}).
+Provide clear instructions, a checklist of 3 things to include, and an authentic HKEAA Marker's Report Tip.`;
+
+      const schema = {
+        type: 'OBJECT',
+        properties: {
+          taskTitle: { type: 'STRING' },
+          taskPrompt: { type: 'STRING' },
+          checklist: {
+            type: 'ARRAY',
+            items: { type: 'STRING' }
+          },
+          markerReportTip: { type: 'STRING' }
+        },
+        required: ['taskTitle', 'taskPrompt', 'checklist', 'markerReportTip']
+      };
+
+      try {
+        const data = await callGeminiJSON(prompt, schema);
+        APP_STATE.stage5TaskData = data;
+        renderStage5(data);
+        setLoading(false);
+        el.stage5Container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (err) {
+        showError(err.message, runStage5Task);
+      }
+    }
+
+    function renderStage5(data) {
+      const checklistHtml = (data.checklist || [])
+        .map(item => `<li class="flex items-start gap-2"><span class="text-indigo-600 font-bold">&#10003;</span><span>${escapeHtml(item)}</span></li>`)
+        .join('');
+
+      el.stage5Container.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Stage 5</span>
+            <h2 class="text-xl font-extrabold text-slate-900">Mini 1-Paragraph Writing Task</h2>
+          </div>
+
+          <div class="bg-indigo-50/60 border border-indigo-200 rounded-xl p-4 sm:p-5 space-y-3">
+            <h3 class="text-base font-bold text-indigo-950">${escapeHtml(data.taskTitle)}</h3>
+            <p class="text-sm text-slate-800 leading-relaxed">${escapeHtml(data.taskPrompt)}</p>
+            <div class="pt-2 border-t border-indigo-200/70">
+              <p class="text-xs font-bold uppercase tracking-wider text-indigo-800 mb-1.5">Target Checklist</p>
+              <ul class="text-xs sm:text-sm text-slate-700 space-y-1">${checklistHtml}</ul>
+            </div>
+          </div>
+
+          ${renderMarkerTipBox(data.markerReportTip)}
+
+          <div class="space-y-2 no-print">
+            <div class="flex items-center justify-between">
+              <label for="miniParagraphInput" class="text-xs font-bold uppercase tracking-wider text-slate-500">Your Paragraph</label>
+              <span id="miniWordCount" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">0 words</span>
+            </div>
+            <textarea id="miniParagraphInput" rows="5" placeholder="Write your 1-paragraph response here (~80–120 words)..."
+              class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+            <div class="flex justify-end pt-1">
+              <button id="submitMiniBtn" type="button"
+                class="w-full sm:w-auto px-6 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition">
+                Submit Paragraph for AI Feedback
+              </button>
+            </div>
+          </div>
+
+          <div id="miniFeedbackContainer" class="hidden space-y-4"></div>
+        </div>
+      `;
+
+      el.stage5Container.classList.remove('hidden');
+
+      const miniInput = document.getElementById('miniParagraphInput');
+      const miniWordCount = document.getElementById('miniWordCount');
+      miniInput.addEventListener('input', () => {
+        miniWordCount.textContent = `${countWords(miniInput.value)} words`;
+      });
+
+      document.getElementById('submitMiniBtn').addEventListener('click', runStage5Feedback);
+    }
+
+    async function runStage5Feedback() {
+      const para = document.getElementById('miniParagraphInput').value.trim();
+      if (!para || countWords(para) < 10) {
+        showToast('Please write at least 10 words for your mini paragraph.', 'error');
+        return;
+      }
+
+      const focusList = APP_STATE.selectedGrammarItems.join(', ') || 'General HKDSE Grammar & Style';
+      setLoading(true, 'Evaluating your mini paragraph...');
+
+      const prompt = `Give encouraging, specific HKDSE feedback on the student's 1-paragraph mini writing task.
+Task Prompt: ${APP_STATE.stage5TaskData.taskPrompt}
+Target Grammar/Language Feature(s): ${focusList}
+
+Student's Paragraph:
+"""
+${para}
+"""
+
+Provide:
+1. Encouraging praise on what they did well (especially regarding the target feature).
+2. 1–2 specific, gentle suggestions to polish it even further.
+3. A polished version of their paragraph.
+4. An authentic HKEAA Marker's Report Tip.`;
+
+      const schema = {
+        type: 'OBJECT',
+        properties: {
+          praise: { type: 'STRING' },
+          suggestions: { type: 'STRING' },
+          polishedVersion: { type: 'STRING' },
+          markerReportTip: { type: 'STRING' }
+        },
+        required: ['praise', 'suggestions', 'polishedVersion', 'markerReportTip']
+      };
+
+      try {
+        const data = await callGeminiJSON(prompt, schema);
+        const box = document.getElementById('miniFeedbackContainer');
+        box.innerHTML = `
+          <div class="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 sm:p-5 space-y-4">
+            <h3 class="text-base font-bold text-emerald-900">AI Feedback on Your Mini Paragraph</h3>
+            <div class="text-sm text-slate-800 space-y-2">
+              <p><span class="font-bold text-emerald-800">What You Did Well: </span>${escapeHtml(data.praise)}</p>
+              <p><span class="font-bold text-indigo-800">How to Polish Further: </span>${escapeHtml(data.suggestions)}</p>
+            </div>
+            <div class="bg-white rounded-xl border border-emerald-200 p-4">
+              <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Polished Version</p>
+              <p class="text-sm text-slate-800 leading-relaxed">${escapeHtml(data.polishedVersion)}</p>
+            </div>
+            ${renderMarkerTipBox(data.markerReportTip)}
+          </div>
+        `;
+        box.classList.remove('hidden');
+        setLoading(false);
+        box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (err) {
+        showError(err.message, runStage5Feedback);
+      }
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
+    // Part selector pills
+    [el.partABtn, el.partBBtn].forEach(btn => {
+      btn.addEventListener('click', () => {
+        APP_STATE.part = btn.dataset.part;
+        [el.partABtn, el.partBBtn].forEach(b => {
+          const active = b.dataset.part === APP_STATE.part;
+          b.className = active
+            ? 'part-pill flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition bg-white text-indigo-700 shadow-sm'
+            : 'part-pill flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900';
+        });
+        updateEssayStats();
+      });
+    });
+
+    // Load Sample DSE Question
+    el.loadSampleBtn.addEventListener('click', () => {
+      const sample = SAMPLE_QUESTIONS[APP_STATE.part];
+      el.textTypeSelect.value = sample.textType;
+      el.questionInput.value = sample.question;
+      showToast(`Loaded sample ${APP_STATE.part} DSE question!`, 'success');
+    });
+
+    // Live essay stats
+    el.essayInput.addEventListener('input', updateEssayStats);
+
+    // .txt file upload
+    el.fileUploadInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        el.essayInput.value = ev.target.result || '';
+        updateEssayStats();
+        showToast(`Loaded "${file.name}" successfully!`, 'success');
+      };
+      reader.onerror = () => showToast('Could not read the uploaded file.', 'error');
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    // Collapsible submission panel
+    el.toggleSubmissionBtn.addEventListener('click', () => {
+      const hidden = el.submissionBody.classList.toggle('hidden');
+      el.toggleSubmissionBtn.textContent = hidden ? 'Show Panel' : 'Hide Panel';
+    });
+
+    // Mark My Writing
+    el.markEssayBtn.addEventListener('click', runStage1);
+
+    // Custom grammar feature submit
+    el.customGrammarSubmitBtn.addEventListener('click', () => {
+      const val = el.customGrammarInput.value.trim();
+      if (!val) {
+        showToast('Please type a grammar or language feature first.', 'error');
+        return;
+      }
+      el.customGrammarInput.value = '';
+      runStage3(val);
+    });
+
+    // Retry button
+    el.retryBtn.addEventListener('click', () => {
+      if (typeof APP_STATE.lastAction === 'function') {
+        APP_STATE.lastAction();
+      }
+    });
+
+    // Rubric Modal
+    el.openRubricBtn.addEventListener('click', () => {
+      el.rubricModal.classList.remove('hidden');
+      el.rubricModal.classList.add('flex');
+    });
+    el.closeRubricBtn.addEventListener('click', () => {
+      el.rubricModal.classList.add('hidden');
+      el.rubricModal.classList.remove('flex');
+    });
+    el.rubricModal.addEventListener('click', (e) => {
+      if (e.target === el.rubricModal) {
+        el.rubricModal.classList.add('hidden');
+        el.rubricModal.classList.remove('flex');
+      }
+    });
+
+    // Print / Save Report
+    el.printReportBtn.addEventListener('click', () => window.print());
+
+    // Reset App
+    el.resetAppBtn.addEventListener('click', () => {
+      el.questionInput.value = '';
+      el.essayInput.value = '';
+      updateEssayStats();
+      APP_STATE.stage1Data = null;
+      APP_STATE.stage2Data = null;
+      APP_STATE.selectedGrammarItems = [];
+      APP_STATE.stage3History = [];
+      APP_STATE.stage4Data = null;
+      APP_STATE.stage5TaskData = null;
+      el.workflowSection.classList.add('hidden');
+      el.stage1Container.innerHTML = '';
+      el.stage1Container.classList.add('hidden');
+      el.stage2Container.innerHTML = '';
+      el.stage2Container.classList.add('hidden');
+      el.grammarPickerContainer.classList.add('hidden');
+      el.stage3Container.innerHTML = '';
+      el.stage3Container.classList.add('hidden');
+      el.stage4Container.innerHTML = '';
+      el.stage4Container.classList.add('hidden');
+      el.stage5Container.innerHTML = '';
+      el.stage5Container.classList.add('hidden');
+      el.errorBox.classList.add('hidden');
+      el.submissionBody.classList.remove('hidden');
+      el.toggleSubmissionBtn.textContent = 'Hide Panel';
+      showToast('Workspace reset for a new essay.', 'info');
+    });
+
+    // Initialize
+    updateEssayStats();
+  </script>
+</body>
+</html>
