@@ -26,16 +26,24 @@ export default async function handler(req, res) {
       });
     }
 
+    const wantsJson = req.body.generationConfig?.responseMimeType === 'application/json';
+
+    const payload = {
+      model: 'google/gemini-2.5-flash',
+      messages
+    };
+
+    if (wantsJson) {
+      payload.response_format = { type: 'json_object' };
+    }
+
     const response = await fetch('https://ai-gateway.vercel.sh/v1/chat/completions', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${apiKey}`
       },
-      body: JSON.stringify({
-        model: 'google/gemini-2.5-flash',
-        messages
-      })
+      body: JSON.stringify(payload)
     });
 
     const data = await response.json();
@@ -43,7 +51,12 @@ export default async function handler(req, res) {
       return res.status(response.status).json(data);
     }
 
-    const replyText = data.choices?.[0]?.message?.content || '';
+    let replyText = data.choices?.[0]?.message?.content || '';
+
+    if (wantsJson) {
+      replyText = replyText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+    }
+
     return res.status(200).json({
       candidates: [{ content: { parts: [{ text: replyText }] } }]
     });
