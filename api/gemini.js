@@ -33,7 +33,7 @@ export default async function handler(req, res) {
         'Authorization': `Bearer ${apiKey}`
       },
       body: JSON.stringify({
-        model: 'google/gemini-4-hydrogen',
+        model: 'google/gemini-2.5-flash',
         messages
       })
     });
